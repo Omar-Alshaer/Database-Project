@@ -6,6 +6,8 @@ The final bonus implementation is a connected web application built with **Pytho
 
 ---
 
+
+
 ## Project Overview
 
 The system manages events hosted by Bibliotheca Alexandrina. It stores and manages:
