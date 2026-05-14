@@ -1,0 +1,23 @@
+# Environment files
+.env
+Web/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+Web/.venv/
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime/export temp files
+uploads/
+*.log

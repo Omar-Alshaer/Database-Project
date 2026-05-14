@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block content %}
+<section class="dashboard-shell">
+    <main class="dashboard-main">
+        <section class="dashboard">
+            <article class="stat"><span class="stat-icon">{{ icon("calendar") }}</span><div><strong>{{ counts.events }}</strong><span>Total Events</span></div><small>Live from MySQL</small></article>
+            <article class="stat"><span class="stat-icon">{{ icon("users") }}</span><div><strong>{{ counts.attendees }}</strong><span>Total Attendees</span></div><small>Registered profiles</small></article>
+            <article class="stat"><span class="stat-icon gold">{{ icon("ticket") }}</span><div><strong>{{ counts.registrations }}</strong><span>Registrations</span></div><small>Event bookings</small></article>
+            <article class="stat"><span class="stat-icon green">{{ icon("money") }}</span><div><strong>EGP {{ "%.0f"|format(payment_total) }}</strong><span>Total Payments</span></div><small>Payment records</small></article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>{{ icon("report") }} Events Report</h2>
+                    <p>Latest events from MySQL views.</p>
+                </div>
+                <div class="actions">
+                    <a class="button" href="{{ url_for('print_report', report_key='events') }}" target="_blank">{{ icon("report") }} Print</a>
+                    <a class="button" href="{{ url_for('export_excel', report_key='events') }}">{{ icon("download") }} Excel</a>
+                    <a class="button" href="{{ url_for('report_page', report_key='events') }}">{{ icon("terminal") }} Open Report</a>
+                </div>
+            </div>
+            {% set rows = events %}
+            {% include "partials/table.html" %}
+        </section>
+    </main>
+
+    <aside class="right-rail">
+        <section class="panel side-card">
+            <h2>{{ icon("calendar") }} Quick Actions</h2>
+            <button class="primary-button full-button" type="button" data-open-modal="dashboard-event-modal">{{ icon("plus") }} Add New Event</button>
+            <a class="button full-button" href="{{ url_for('register_attendee') }}">{{ icon("ticket") }} Register Attendee</a>
+            <a class="button full-button" href="{{ url_for('query_lab') }}">{{ icon("terminal") }} Open Query Lab</a>
+        </section>
+        <section class="panel side-card visual-card">
+            <img src="{{ url_for('static', filename='img/library-line.png') }}" alt="">
+            <strong>Bibliotheca Alexandrina</strong>
+            <span>Event Management System</span>
+        </section>
+    </aside>
+</section>
+
+<dialog class="modal-shell" id="dashboard-event-modal">
+    <form class="modal-card" method="post" action="{{ url_for('events') }}">
+        <input type="hidden" name="next" value="dashboard">
+        <div class="modal-head">
+            <h2>{{ icon("calendar") }} Add New Event</h2>
+            <button class="modal-close icon-only" type="button" data-close-modal>{{ icon("x") }}</button>
+        </div>
+        <div class="modal-fields">
+            <label class="wide">Title<input name="title" required></label>
+            <label>Date<input name="event_date" type="date" required></label>
+            <label>Time<input name="event_time" type="time" required></label>
+            <label>Organizer<select name="organizer_id" required>{% for organizer in organizers %}<option value="{{ organizer.OrganizerID }}">{{ organizer.Name }}</option>{% endfor %}</select></label>
+            <label>Venue<select name="venue_id" required>{% for venue in venues %}<option value="{{ venue.VenueID }}">{{ venue.VenueName }}</option>{% endfor %}</select></label>
+            <label class="wide">Description<textarea name="description"></textarea></label>
+        </div>
+        <div class="modal-actions"><button class="primary-button" type="submit">{{ icon("plus") }} Save Event</button></div>
+    </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="print-body">
+    <main class="print-page">
+        <h1>{{ report.title }}</h1>
+        {% include "partials/table.html" %}
+    </main>
+</body>
+</html>

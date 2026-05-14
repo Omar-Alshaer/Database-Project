@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block content %}
+<section class="tabs">
+    {% for key, item in reports.items() %}
+        <a class="{{ 'active' if key == report_key else '' }}" href="{{ url_for('report_page', report_key=key) }}">{{ item.title }}</a>
+    {% endfor %}
+</section>
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>{{ report.title }}</h2>
+            <p>Report generated from SQL views.</p>
+        </div>
+        <div class="actions">
+            <a class="button" href="{{ url_for('print_report', report_key=report_key) }}" target="_blank">{{ icon("report") }} Print / PDF</a>
+            <a class="button" href="{{ url_for('export_excel', report_key=report_key) }}">{{ icon("download") }} Excel</a>
+            <a class="button" href="{{ url_for('export_report', report_key=report_key) }}">{{ icon("download") }} CSV</a>
+        </div>
+    </div>
+    {% include "partials/table.html" %}
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% block content %}
+<section class="query-workspace">
+    <aside class="panel schema-panel">
+        <div class="panel-head"><h2>Schema Hints</h2></div>
+        <div class="schema-list">
+            {% for table_name, columns in schema_hints.items() %}
+                <details {% if loop.index <= 3 %}open{% endif %}>
+                    <summary>{{ table_name }}</summary>
+                    <div class="column-tags">
+                        {% for column in columns %}
+                            <span>{{ column }}</span>
+                        {% endfor %}
+                    </div>
+                </details>
+            {% endfor %}
+        </div>
+    </aside>
+    <main class="query-main">
+        <form class="panel query-console" method="post">
+            <div class="panel-head">
+                <div>
+                <h2>{{ icon("terminal") }} SQL Query Lab</h2>
+                    <p>Only SELECT, SHOW, DESCRIBE, DESC, and EXPLAIN are allowed.</p>
+                </div>
+                <button class="primary-button" type="submit">{{ icon("terminal") }} Run Query</button>
+            </div>
+            <textarea name="sql_query" spellcheck="false" required>{{ sql_query }}</textarea>
+        </form>
+        <section class="panel query-results">
+            <div class="panel-head">
+                <h2>Result Table</h2>
+                {% if executed %}<span class="badge">{{ rows|length }} row(s)</span>{% endif %}
+            </div>
+            {% if executed %}
+                {% include "partials/table.html" %}
+            {% else %}
+                <p class="empty">Run a query to see results here.</p>
+            {% endif %}
+        </section>
+    </main>
+</section>
+{% endblock %}

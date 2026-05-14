@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macros/icons.html" import icon %}
+
+{% set endpoints = {
+    "organizer": ("OrganizerID", "organizers", "delete_organizer_route"),
+    "venue": ("VenueID", "venues", "delete_venue_route"),
+    "event": ("EventID", "events", "delete_event_route"),
+    "attendee": ("AttendeeID", "attendees", "delete_attendee_route"),
+    "payment": ("PaymentID", "payments", "delete_payment_route")
+} %}
+{% set config = endpoints[form_type] %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>{{ title }} Data</h2>
+            <p>Create, update, delete, and read records from MySQL.</p>
+        </div>
+        <button class="primary-button" type="button" data-open-modal="record-modal">{{ icon("plus") }} Add New</button>
+    </div>
+    {% set action_base = config[1] %}
+    {% set delete_endpoint = config[2] %}
+    {% set id_key = config[0] %}
+    {% include "partials/table.html" %}
+</section>
+
+<dialog class="modal-shell" id="record-modal" {% if edit_item %}data-auto-open="true" data-static="true"{% endif %}>
+    <form class="modal-card" method="post">
+        <div class="modal-head">
+            <h2>{{ icon("edit" if edit_item else "plus") }} {{ "Update" if edit_item else "Add" }} {{ title[:-1] if title.endswith("s") else title }}</h2>
+            <a class="modal-close icon-only" href="{{ url_for(config[1]) }}">{{ icon("x") }}</a>
+        </div>
+        {% if edit_item %}
+            <input type="hidden" name="edit_id" value="{{ edit_item[config[0]] }}">
+        {% endif %}
+        <div class="modal-fields">
+            {% if form_type == "organizer" %}
+                <label>Name<input name="name" value="{{ edit_item.Name if edit_item else '' }}" required></label>
+                <label>Phone<input name="phone" value="{{ edit_item.PhoneNumber if edit_item else '' }}" required></label>
+                <label>City<input name="city" value="{{ edit_item.City if edit_item else '' }}" required></label>
+                <label>Street<input name="street" value="{{ edit_item.Street if edit_item else '' }}" required></label>
+            {% elif form_type == "venue" %}
+                <label>Venue Name<input name="venue_name" value="{{ edit_item.VenueName if edit_item else '' }}" required></label>
+                <label>Location<input name="location" value="{{ edit_item.Location if edit_item else '' }}" required></label>
+                <label>Capacity<input name="capacity" type="number" value="{{ edit_item.Capacity if edit_item else '' }}" required></label>
+            {% elif form_type == "event" %}
+                <label>Title<input name="title" value="{{ edit_item.Title if edit_item else '' }}" required></label>
+                <label>Date<input name="event_date" type="date" value="{{ edit_item.EventDate if edit_item else '' }}" required></label>
+                <label>Time<input name="event_time" type="time" value="{{ html_time(edit_item.EventTime) if edit_item else '' }}" required></label>
+                <label class="wide">Description<textarea name="description">{{ edit_item.Description if edit_item else '' }}</textarea></label>
+                <label>Organizer<select name="organizer_id" required>{% for organizer in organizers %}<option value="{{ organizer.OrganizerID }}" {{ "selected" if edit_item and edit_item.OrganizerID == organizer.OrganizerID else "" }}>{{ organizer.Name }}</option>{% endfor %}</select></label>
+                <label>Venue<select name="venue_id" required>{% for venue in venues %}<option value="{{ venue.VenueID }}" {{ "selected" if edit_item and edit_item.VenueID == venue.VenueID else "" }}>{{ venue.VenueName }}</option>{% endfor %}</select></label>
+            {% elif form_type == "attendee" %}
+                <label>Name<input name="name" value="{{ edit_item.Name if edit_item else '' }}" required></label>
+                <label>Email<input name="email" type="email" value="{{ edit_item.Email if edit_item else '' }}" required></label>
+                <label>Phone<input name="phone" value="{{ edit_item.PhoneNumber if edit_item else '' }}" required></label>
+            {% elif form_type == "payment" %}
+                <label>Amount<input name="amount" type="number" step="0.01" value="{{ edit_item.Amount if edit_item else '' }}" required></label>
+                <label>Date<input name="payment_date" type="date" value="{{ edit_item.PaymentDate if edit_item else '' }}" required></label>
+                <label>Status<select name="payment_status"><option>Paid</option><option>Pending</option><option>Cancelled</option></select></label>
+                <label>Method<select name="payment_method"><option>Cash</option><option>Credit Card</option><option>Bank Transfer</option></select></label>
+            {% endif %}
+        </div>
+        <div class="modal-actions">
+            <button class="primary-button" type="submit">{{ icon("edit" if edit_item else "plus") }} {{ "Update" if edit_item else "Save" }}</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

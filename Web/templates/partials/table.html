@@ -1,0 +1,35 @@
+{% if rows %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                {% for key in rows[0].keys() %}
+                    <th>{{ key }}</th>
+                {% endfor %}
+                {% if action_base %}
+                    <th class="actions-col">Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    {% for value in row.values() %}
+                        <td>{{ value }}</td>
+                    {% endfor %}
+                    {% if action_base %}
+                        <td class="actions-cell">
+                            <a class="icon-button" href="{{ url_for(action_base, edit=row[id_key]) }}" title="Edit">{{ icon("edit") }}</a>
+                            <form method="post" action="{{ url_for(delete_endpoint, item_id=row[id_key]) }}" onsubmit="return confirm('Delete this record?');">
+                                <button class="icon-button danger" type="submit" title="Delete">{{ icon("trash") }}</button>
+                            </form>
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="empty">No data available.</p>
+{% endif %}

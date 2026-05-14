@@ -1,0 +1,57 @@
+<!doctype html>
+{% from "macros/icons.html" import icon %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Bibliotheca Event Management System" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <img class="brand-logo" src="{{ url_for('static', filename='img/ba-logo.png') }}" alt="Bibliotheca Alexandrina logo">
+            <strong>BIBLIOTHECA<br>ALEXANDRINA</strong>
+            <span>مكتبة الإسكندرية</span>
+        </a>
+        <nav>
+            <a class="{{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">{{ icon("dashboard") }}Dashboard</a>
+            <a class="{{ 'active' if request.endpoint == 'organizers' else '' }}" href="{{ url_for('organizers') }}">{{ icon("users") }}Organizers</a>
+            <a class="{{ 'active' if request.endpoint == 'venues' else '' }}" href="{{ url_for('venues') }}">{{ icon("building") }}Venues</a>
+            <a class="{{ 'active' if request.endpoint == 'events' else '' }}" href="{{ url_for('events') }}">{{ icon("calendar") }}Events</a>
+            <a class="{{ 'active' if request.endpoint == 'attendees' else '' }}" href="{{ url_for('attendees') }}">{{ icon("users") }}Attendees</a>
+            <a class="{{ 'active' if request.endpoint == 'register_attendee' else '' }}" href="{{ url_for('register_attendee') }}">{{ icon("ticket") }}Register</a>
+            <a class="{{ 'active' if request.endpoint == 'payments' else '' }}" href="{{ url_for('payments') }}">{{ icon("card") }}Payments</a>
+            <a class="{{ 'active' if request.endpoint in ['reports_home', 'report_page'] else '' }}" href="{{ url_for('reports_home') }}">{{ icon("report") }}Reports</a>
+            <a class="{{ 'active' if request.endpoint == 'query_lab' else '' }}" href="{{ url_for('query_lab') }}">{{ icon("terminal") }}Query Lab</a>
+            <a class="{{ 'active' if request.endpoint == 'upload' else '' }}" href="{{ url_for('upload') }}">{{ icon("upload") }}Upload Export</a>
+        </nav>
+        <div class="sidebar-art">
+            <img src="{{ url_for('static', filename='img/library-line.png') }}" alt="">
+            <p>Knowledge illuminates<br>our journey</p>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <h1>{{ title or "Bibliotheca Event Management System" }}</h1>
+            <div class="top-actions">
+                <a class="top-icon" href="{{ url_for('events') }}">{{ icon("calendar") }}</a>
+                <a class="top-icon" href="{{ url_for('reports_home') }}">{{ icon("bell") }}</a>
+                <span class="avatar">AA</span>
+                <div class="admin-copy"><strong>Admin User</strong><span>Administrator</span></div>
+            </div>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
